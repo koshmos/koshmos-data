@@ -73,12 +73,14 @@ export function parseIbjaToday(html) {
 }
 
 /**
- * Adds today's IBJA closing rate to the history, but only when it is clearly today's: a weekday in IST, the
- * PM rate published, and different from the newest "previous dates" row (on holidays and before 5 pm the top
- * table still shows an older day). The previous-dates table is the record: any day inside its window that it
+ * Adds today's IBJA closing rate to the history, but only when it is clearly today's: a weekday in IST, after
+ * 4:30 pm IST (IBJA's PM rate comes out around 5 pm; before that, and all night and morning, the top table
+ * still shows the day before), the PM rate published, and different from both the newest "previous dates" row
+ * and the newest day already kept (on holidays the top table still shows an older day). 16 Dec: a late
+ * 4:27 am run stamped 15 Dec's rate as 16 Dec; the time check stops that. The previous-dates table is the record: any day inside its window that it
  * doesn't list (a holiday guessed as a working day) is dropped on the next read.
  */
-export function addIbjaToday(hist = {}, table = [], today, istDate) {
+export function addIbjaToday(hist = {}, table = [], today, istDate, istTime = "23:59") {
   const out = { ...hist };
   if (table.length) {
     const listed = new Set(table.map(([d]) => d)), from = table[0][0], to = table.at(-1)[0];
@@ -86,7 +88,8 @@ export function addIbjaToday(hist = {}, table = [], today, istDate) {
   }
   const day = new Date(istDate + "T00:00:00Z").getUTCDay();
   const last = table.at(-1);
-  if (today > 0 && ![0, 6].includes(day) && (!last || (istDate > last[0] && today !== last[1]))) out[istDate] = today;
+  const kept = Object.entries(out).filter(([d]) => d < istDate).sort(([a], [b]) => a.localeCompare(b)).at(-1);
+  if (today > 0 && istTime >= "16:30" && ![0, 6].includes(day) && (!last || (istDate > last[0] && today !== last[1])) && (!kept || today !== kept[1])) out[istDate] = today;
   return mergeHistory(out, table);
 }
 

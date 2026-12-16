@@ -75,6 +75,14 @@ test("IBJA today's closing rate from the top table", async () => {
   // A guessed day the table later doesn't list is dropped; listed days stay.
   const later = addIbjaToday({ "2026-12-08": 128966, "2026-12-09": 128440 }, [["2026-12-08", 128966], ["2026-12-10", 129000]], null, "2026-12-11");
   assert.deepEqual(Object.keys(later), ["2026-12-08", "2026-12-10"]);
+  // 16 Dec: before 4:30 pm IST (a late night run or the morning run) the top table is yesterday's → not added.
+  const kept = { "2026-12-14": 125780, "2026-12-15": 125691 }, tbl = [["2026-12-14", 125780]];
+  assert.equal(addIbjaToday(kept, tbl, 125691, "2026-12-16", "04:27")["2026-12-16"], undefined);
+  assert.equal(addIbjaToday(kept, tbl, 125691, "2026-12-16", "11:39")["2026-12-16"], undefined);
+  // Evening, but the top table still shows the day already kept (holiday) → not added.
+  assert.equal(addIbjaToday(kept, tbl, 125691, "2026-12-16", "18:20")["2026-12-16"], undefined);
+  // Evening with a new rate → added.
+  assert.equal(addIbjaToday(kept, tbl, 126010, "2026-12-16", "18:20")["2026-12-16"], 126010);
   // The table wins over a provisional value for the same day.
   assert.equal(addIbjaToday({ "2026-12-09": 128440 }, [["2026-12-09", 128450]], null, "2026-12-10")["2026-12-09"], 128450);
 });

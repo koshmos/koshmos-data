@@ -132,9 +132,10 @@ try {
   const page = await (await get("https://ibjarates.com/")).text();
   const { gold10g, silverkg } = parseIbja(page);
   // Today's closing rate sits in the top table only; the previous-dates tables start from yesterday.
-  const now = parseIbjaToday(page), istDate = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
-  hist.gold10g = addIbjaToday(hist.gold10g, gold10g, now?.gold, istDate); sources.gold10g = "IBJA";
-  if (silverkg.length) { hist.silverkg = addIbjaToday(hist.silverkg, silverkg, now?.silver, istDate); sources.silverkg = "IBJA"; }
+  const ist = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString(), istDate = ist.slice(0, 10), istTime = ist.slice(11, 16);
+  const now = parseIbjaToday(page);
+  hist.gold10g = addIbjaToday(hist.gold10g, gold10g, now?.gold, istDate, istTime); sources.gold10g = "IBJA";
+  if (silverkg.length) { hist.silverkg = addIbjaToday(hist.silverkg, silverkg, now?.silver, istDate, istTime); sources.silverkg = "IBJA"; }
   log("IBJA:", Object.entries(hist.gold10g).at(-1), Object.entries(hist.silverkg ?? {}).at(-1), "today's PM:", now);
 } catch (e) { log("IBJA:", e.message); }
 
